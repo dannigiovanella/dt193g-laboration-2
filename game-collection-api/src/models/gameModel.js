@@ -57,3 +57,41 @@ export const addGame = async (game) => {
     //rows[0] hämtar första raden eftersom INSERT bara skapar ett spel
     return result.rows[0];
 };
+
+
+//PUT - Uppdatera data
+
+//Uppdaterar informationen om ett spel i databasen
+//Funktion tar emot spelets id och ett objekt med ny information
+export const updateGame = async (id, game) => {
+    //Skickar en sql-fråga till Postgre för att uppdatera spelet
+    const result = await pool.query(
+        //UPDATE anger vilken tabell som ska uppdateras
+        //SET anger vilka kolumner som ska få nya värden (med placeholders)
+        //WHERE är id't som avgör vilket spel som ska uppdateras
+        `UPDATE games
+        SET title = $1,
+            platform = $2,
+            release_year = $3,
+            rating = $4,
+            completed = $5
+        WHERE id = $6
+        RETURNING *`,
+        //Skickar in de nya värdena i samma ordning som platshållarna
+        //Det sista värdet är id´t som avgör vilket spel som ska uppdateras
+        [game.title,
+        game.platform,
+        game.release_year,
+        game.rating,
+        game.completed,
+            id
+        ]
+    );
+
+    //Returnerar det uppdaterade spelet
+    //om inget spel hittades returneras null
+    return result.rows[0] || null;
+};
+
+//DELETE -Ta bort data
+

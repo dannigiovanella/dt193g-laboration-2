@@ -4,7 +4,7 @@
 
 //Importer
 //Importerar funktionen som hämtar alla spel från modellen
-import { getAllGames, getGameById, addGame } from '../models/gameModel.js';
+import { getAllGames, getGameById, addGame, updateGame as updateGameInDatabase } from '../models/gameModel.js';
 
 //GET - Hämtar data
 
@@ -86,3 +86,43 @@ export const createGame = async (request, reply) => {
         });
     }
 };
+
+
+//UPDATE - Uppdaterar data
+
+//Funktion som hanterar PUT förfrågningar för att uppdatera spel
+export const updateGame = async (request, reply) => {
+    try {
+        //Hämtar id från url parametrar
+        const id = request.params.id;
+
+        //Hämtar ny spelinformation från body
+        const game = request.body;
+
+        //Skickar id och den nya informationen till modellen
+        const updatedGame = await updateGameInDatabase(id, game);
+
+        //Kontrollerar om spelet inte finns i databasen
+        if (!updatedGame) {
+            //Om inte spel hittas skickas statuskod 404 och ett felmeddelande
+            return reply.code(404).send({
+                error: 'Spelet kunde inte hittas.'
+            });
+        }
+
+        //Skickar tillbaka det uppdaterade spelet som json
+        return reply.send(updatedGame);
+
+    } catch (error) {
+        //Vid fel skrivs ut felet i Fastifys logg
+        request.log.error(error);
+
+        //skickar statuskod 500 och felmeddelande om uppdateringen misslyckas
+        return reply.code(500).send({
+            error: 'Det gick inte att uppdatera spelet.'
+        });
+    }
+};
+
+
+//DELETE - Ta bort data
