@@ -25,10 +25,35 @@ export const getGameById = async (id) => {
     //$1 är placeholder som ersätts med värdet från parametern id
     //Skickar in id separat från sql frågan för att undvika injektion
     const result = await pool.query(
-        'SELECT * FROM games WHERE id = $1',[id]
+        'SELECT * FROM games WHERE id = $1', [id]
     );
 
     //Hämtar den första raden
     //Returnerar spelet om det hittades, eller null
     return result.rows[0] || null;
+};
+
+
+//POST - Funktion för att lägga till data
+
+//Lägger till ett nytt spel i databasen
+//Funktionen tar emot ett objekt med information om spelet
+export const addGame = async (game) => {
+
+    //Skickar en sql-fråga till Postgres för att spara det nya spelet
+    //INSERT INTO används för att lägga till en ny rad i tabellen games
+    //Anger vilka kolumner som ska få värden
+    //VALUES anger vilka värden som ska sparas i respektive kolumn. $1 till $5 är placeholders
+    //RETURNING  gör att postgre skickar tillbaka den nya raden
+    //Skickar spelinformationen som värden till sql-frågan för att undvika injections
+    //pg kopplar ihop varje värde med rätt placeholder i sql-frågan
+    const result = await pool.query(
+        `INSERT INTO games (title, platform, release_year, rating, completed)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING *`, [game.title, game.platform, game.release_year, game.rating, game.completed]
+    );
+
+    //Returner spelet från databasen
+    //rows[0] hämtar första raden eftersom INSERT bara skapar ett spel
+    return result.rows[0];
 };

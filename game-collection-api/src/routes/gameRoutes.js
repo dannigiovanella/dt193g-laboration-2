@@ -4,14 +4,50 @@
 //Importer
 
 //Importerar controllern som hanterar förfrågningar om spel
-import { getGames,getGame } from '../controllers/gameController.js';
+import { getGames, getGame, createGame } from '../controllers/gameController.js';
 
 
-//Routes och funktioner
+//VALIDERING
+
+//Fasifys schemafunktion för validering
+//json Schema som beskriver vilken information som krävs för att skapa ett spel
+const gameSchema = {
+    //Anger att informationen som skickas ska vara ett json objekt
+    body: {
+        type: 'object',
+
+        //Anger vilka fält som måste finnas med
+        required: ['title', 'platform', 'release_year', 'rating', 'completed'],
+
+        //Beskriver vilka fält som får skickas och vilken datatyp de ska ha
+        //min-längd används för att undivka tomma fält
+        properties: {
+            //Spelets titel ska va textsträng
+            title: { type: 'string', minLength: 1 },
+
+            //Plattformen ska va en textsträng
+            platform: { type: 'string', minLength: 1 },
+
+            //Utgivningsår ska va ett heltal
+            release_year: { type: 'integer' },
+
+            //Betyget kan vara ett tal eller null om spelet inte har fått något betyg
+            rating: { type: ['number', 'null'] },
+
+            //Anger om spelet är färdigspelat eller inte med boolean
+            completed: { type: 'boolean' }
+        }
+    }
+};
+
+
+//ROUTES OCH FUNKTIONER
 
 //Registrerar routes för spel
 //Export för att kunna användas i server
 export default async function gameRoutes(fastify) {
+
+    //GET-Hämtar data
 
     //Route för att hämta alla spel
     //Fastify använder get() för att registrera en GET-route
@@ -22,5 +58,14 @@ export default async function gameRoutes(fastify) {
     //Fastify använder get() för att registrera en GET-route
     //:id är en parameter för att ange spel-id i url
     fastify.get('/games/:id', getGame);
+
+    //POST-LÄgger till data
+
+    //Registrerar en POST-route för att lägga till ett spel
+    fastify.post('/games', {
+        //Kopplar json valideringsschema Schema till routen så att fastify validerar data
+        //Om valideringen godkänns anropas funktionen createGame från controllern
+        schema: gameSchema
+    }, createGame);
 }
 

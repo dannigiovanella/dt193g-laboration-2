@@ -4,7 +4,7 @@
 
 //Importer
 //Importerar funktionen som hämtar alla spel från modellen
-import { getAllGames, getGameById } from '../models/gameModel.js';
+import { getAllGames, getGameById, addGame } from '../models/gameModel.js';
 
 //GET - Hämtar data
 
@@ -57,6 +57,32 @@ export const getGame = async (request, reply) => {
         //Skickar felkod 500 och ett felmeddelande om något är fel
         return reply.code(500).send({
             error: 'Det gick inte att hämta spelet.'
+        });
+    }
+};
+
+//POST - Lägger till data
+
+//Funktion som hanterar förfrågningar om att lägga till ett nytt spel
+//Anropas från POST routen i gameRoutes.js när validering godkänts
+export const createGame = async (request, reply) => {
+    try {
+        //Hämtar informationen om spelet från body
+        const game = request.body;
+
+        //Skickar spelinformationen till modellen som sparar spel i databasen
+        const newGame = await addGame(game);
+
+        //Skickar tillbaka det nya spelet som json med statuskod 201
+        return reply.code(201).send(newGame);
+
+    } catch (error) {
+        //Skriver ut felet i Fastifys logg vid fel
+        request.log.error(error);
+
+        //Skickar ett felmeddelande om spelet inte kunde sparas med statuskod 500
+        return reply.code(500).send({
+            error: 'Det gick inte att lägga till spelet.'
         });
     }
 };
