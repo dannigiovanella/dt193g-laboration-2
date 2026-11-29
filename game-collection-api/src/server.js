@@ -1,11 +1,13 @@
-// SERVER
+//SERVER
+//Startar Fastify-servern, ansluter till databasen och registrerar API routes.
+
 
 //Importer
 
 //Hämtar Fastify
 import Fastify from 'fastify';
 
-//Hämtar anslutningen till databasen
+//Hämtar anslutningen till databasen (pool hanterar databasanslutningarna)
 import pool from './config/database.js';
 
 //Hämtar routes för spelhantering
@@ -16,12 +18,12 @@ import gameRoutes from './routes/gameRoutes.js';
 
 //Skapar en ny Fastify server
 const fastify = Fastify({
-    //Aktiverar loggning av exempelvis inkommande förfrågningar och fel
+    //Aktiverar loggning av exempelvis inkommande förfrågningar och fel med fastifyis inbyggda funktion
     logger: true
 });
 
 
-//Skapar en första route som skriver ut meddelande i json
+//Skapar en första route för startsida och skriver ut meddelande i json
 fastify.get('/', async function (request, reply) {
     return { message: 'Välkommen till Game Collection' };
 });

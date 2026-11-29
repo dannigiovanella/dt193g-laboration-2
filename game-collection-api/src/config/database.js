@@ -1,15 +1,16 @@
-//DATABASCONFIGURERING
+//DATABASANSLUTNING
+//skapar och exporterar en anslutning till PostgreSQL med hjälp av pg och miljövariabler
 
 //Hämtar dotenv för att läsa miljövariabler från .env
 import 'dotenv/config';
 
-//Hämtar Pool från pg
+//Hämtar pg som används för att kommunicera med PostgreSQL
 import pg from 'pg';
 
 //Hämtar Pool klassen
 const { Pool } = pg;
 
-//Skapar en anslutning till PostgreSQL
+//Skapar en anslutning till PostgreSQL med uppgifter från miljövariablerna
 const pool = new Pool({
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,

@@ -1,5 +1,6 @@
 
-//Modell som ansvarar för kommunikation med databasen
+//GAME MODEL
+//Hanterar SQL-frågor för att hämta, lägga till, uppdatera och ta bort spel i databasen
 
 //Importerar databasanslutningen 
 import pool from '../config/database.js';

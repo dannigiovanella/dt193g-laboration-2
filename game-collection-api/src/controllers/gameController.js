@@ -1,5 +1,5 @@
 
-//Controller för spelhantering.
+//Game Controller
 //Hanterar förfrågningar från routes, anropar funktioner i modellen och skickar tillbaka svar till klienten.
 
 //Importer
