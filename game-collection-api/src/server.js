@@ -39,11 +39,17 @@ const start = async () => {
         //Registrerar routes i Fastify
         await fastify.register(gameRoutes);
 
-        //Startar servern på port 3000
-        await fastify.listen({ port: 3000 });
+        //Hämtar porten från Render eller använder port 3000 lokalt
+        const port = process.env.PORT || 3000;
+
+        //Startar servern och gör den tillgänglig utanför lokalt
+        await fastify.listen({
+            port: port,
+            host: '0.0.0.0'
+        });
 
         //Skriver ut serverns port i konsolen
-        console.log('Servern körs på PORT 3000');
+        console.log(`Servern körs på port ${port}`);
 
     } catch (error) {
         //skriver ut eventuella fel i Fastifys logg
