@@ -27,7 +27,6 @@ export const getGameById = async (id) => {
     const result = await pool.query(
         'SELECT * FROM games WHERE id = $1', [id]
     );
-
     //Hämtar den första raden
     //Returnerar spelet om det hittades, eller null
     return result.rows[0] || null;
@@ -52,7 +51,6 @@ export const addGame = async (game) => {
         VALUES ($1, $2, $3, $4, $5)
         RETURNING *`, [game.title, game.platform, game.release_year, game.rating, game.completed]
     );
-
     //Returner spelet från databasen
     //rows[0] hämtar första raden eftersom INSERT bara skapar ett spel
     return result.rows[0];
@@ -87,11 +85,24 @@ export const updateGame = async (id, game) => {
             id
         ]
     );
-
-    //Returnerar det uppdaterade spelet
-    //om inget spel hittades returneras null
+    //Returnerar det uppdaterade spelet eller null om inget spel hittas
     return result.rows[0] || null;
 };
 
 //DELETE -Ta bort data
+
+//Tar bort ett spel från databasen med hjälp av dess id
+export const deleteGame = async (id) => {
+    //Skickar en sql-fråga till Postgre för att ta bort spelet
+    const result = await pool.query(
+        //DELETE FROM används för att ta bort en rad från tabellen games
+        //WHERE gör att spelet med rätt id tas bort
+        //RETURNING * gör så databasen skickar tillbaka borttagen rad
+        //Skickar in id separat från SQL-frågan för att skydda mot injection
+        'DELETE FROM games WHERE id = $1 RETURNING *', [id]
+    );
+    //Returnerar den borttagna raden eller null om inget spel hittas
+    return result.rows[0] || null;
+};
+
 

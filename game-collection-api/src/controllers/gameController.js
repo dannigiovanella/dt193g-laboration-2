@@ -4,7 +4,7 @@
 
 //Importer
 //Importerar funktionen som hämtar alla spel från modellen
-import { getAllGames, getGameById, addGame, updateGame as updateGameInDatabase } from '../models/gameModel.js';
+import { getAllGames, getGameById, addGame, updateGame as updateGameInDatabase, deleteGame as deleteGameFromDatabase } from '../models/gameModel.js';
 
 //GET - Hämtar data
 
@@ -126,3 +126,38 @@ export const updateGame = async (request, reply) => {
 
 
 //DELETE - Ta bort data
+
+
+//Funktion som hanterar DELETE förfrågningar för att ta bort spel
+export const deleteGame = async (request, reply) => {
+    try {
+        //Hämtar id från url parametrar
+        const id = request.params.id;
+
+        //Skickar id till modellen för att ta bort spelet från databasen
+        const deletedGame = await deleteGameFromDatabase(id);
+
+        //Kontrollerar om spelet inte finns i databasen
+        if (!deletedGame) {
+            //Skickar statuskod 404 om spelet inte hittades med ett felmeddelande
+            return reply.code(404).send({
+                error: 'Spelet kunde inte hittas.'
+            });
+        }
+
+        //Skickar tillbaka informationen om det borttagna spelet som json med meddelande
+        return reply.send({
+            message: 'Spelet har tagits bort.',
+            game: deletedGame
+        });
+
+    } catch (error) {
+        //Vid fel skrivs felet ut i Fastifys logg
+        request.log.error(error);
+
+        //Felmeddelande om borttagningen misslyckas
+        return reply.code(500).send({
+            error: 'Det gick inte att ta bort spelet.'
+        });
+    }
+};

@@ -4,7 +4,7 @@
 //Importer
 
 //Importerar controllern som hanterar förfrågningar om spel
-import { getGames, getGame, createGame, updateGame } from '../controllers/gameController.js';
+import { getGames, getGame, createGame, updateGame, deleteGame } from '../controllers/gameController.js';
 
 
 //VALIDERING
@@ -43,7 +43,7 @@ const gameSchema = {
 
 //ROUTES OCH FUNKTIONER
 
-//Registrerar routes för spel
+//Registrerar routes för hantering av data
 //Export för att kunna användas i server
 export default async function gameRoutes(fastify) {
 
@@ -61,7 +61,7 @@ export default async function gameRoutes(fastify) {
 
     //POST-LÄgger till data
 
-    //Registrerar en POST-route för att lägga till ett spel
+    //POST-route för att lägga till ett spel
     fastify.post('/games', {
         //Kopplar json valideringsschema Schema till routen så att fastify validerar data
         //Om valideringen godkänns anropas funktionen createGame från controllern
@@ -70,7 +70,7 @@ export default async function gameRoutes(fastify) {
 
     //PUT-Uppdaterar data
 
-    //Registrerar en PUT route för att uppdatera ett spel
+    //PUT route för att uppdatera ett spel
     // :id anger vilket spel som ska uppdateras
     fastify.put('/games/:id', {
         //Återanvänder samma json-schema som vid POST
@@ -78,6 +78,14 @@ export default async function gameRoutes(fastify) {
         //Om valideringen godkänns anropas funktionen updateGame från controllern
         schema: gameSchema
     }, updateGame);
+
+
+    //DELETE-Ta bort data
+
+    //DELETE route för att ta bort ett spel
+    //:id anger vilket spel som ska tas bort
+    fastify.delete('/games/:id', deleteGame);
+
 
 }
 
