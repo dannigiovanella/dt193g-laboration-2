@@ -27,7 +27,9 @@ const fastify = Fastify({
 
 //Registrerar CORS och tillåter anrop från GameShelf under utveckling
 await fastify.register(cors, {
-    origin: 'http://localhost:5173'
+    origin: 'http://localhost:5173',
+    //Tillåter de HTTP-metoder som används av API:et
+    methods: ['GET', 'POST', 'PUT', 'DELETE']
 });
 
 
