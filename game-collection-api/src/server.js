@@ -13,6 +13,9 @@ import pool from './config/database.js';
 //Hämtar routes för spelhantering
 import gameRoutes from './routes/gameRoutes.js';
 
+//Hämtar CORS-plugin till Fastify för att tillåta anrop från andra origins
+import cors from '@fastify/cors';
+
 
 //SERVER
 
@@ -20,6 +23,11 @@ import gameRoutes from './routes/gameRoutes.js';
 const fastify = Fastify({
     //Aktiverar loggning av exempelvis inkommande förfrågningar och fel med fastifyis inbyggda funktion
     logger: true
+});
+
+//Registrerar CORS och tillåter anrop från GameShelf under utveckling
+await fastify.register(cors, {
+    origin: 'http://localhost:5173'
 });
 
 
